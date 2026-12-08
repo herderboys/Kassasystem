@@ -3,7 +3,12 @@ package checkout;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.stream.Stream;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 public class VATTest {
     @Test
@@ -37,27 +42,18 @@ public class VATTest {
         assertEquals(new Money(0), zeroPercentVat.calculateVatFromNetPrice(new Money(100)));
     }
 
-    @Test
-    void vat0Returns0Percent() {
-        VAT vat = new VAT0();
-        assertEquals(0, vat.getVatRate());
+    @ParameterizedTest
+    @MethodSource("vatRates")
+    void vatReturnsItsVatRate(VAT vat, int expectedVatRate) {
+        assertEquals(expectedVatRate, vat.getVatRate());
     }
 
-    @Test
-    void vat6Returns6Percent() {
-        VAT vat = new VAT6();
-        assertEquals(6, vat.getVatRate());
-    }
-
-    @Test
-    void vat12Returns12Percent() {
-        VAT vat = new VAT12();
-        assertEquals(12, vat.getVatRate());
-    }
-
-    @Test
-    void vat25Returns25Percent() {
-        VAT vat = new VAT25();
-        assertEquals(25, vat.getVatRate());
+    static Stream<Arguments> vatRates() {
+        return Stream.of(
+                Arguments.of(new VAT0(), 0),
+                Arguments.of(new VAT6(), 6),
+                Arguments.of(new VAT12(), 12),
+                Arguments.of(new VAT25(), 25)
+        );
     }
 }

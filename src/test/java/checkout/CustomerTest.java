@@ -51,19 +51,46 @@ public class CustomerTest {
     }
 
     @Test
-    void membershipCanBeLinkedReplacedAndRemoved() {
+    void validMembershipCanBeLinked() {
+        Customer customer = new Customer("Abbe", new Money(0));
+        Membership membership = new Membership(date);
+
+        customer.setMembership(membership);
+
+        assertSame(membership, customer.getMembership());
+        assertTrue(customer.hasValidMembershipOn(date));
+    }
+
+    @Test
+    void deactivatedMembershipIsNotValidForCustomer() {
         Customer customer = new Customer("Abbe", new Money(0));
         Membership membership = new Membership(date);
         customer.setMembership(membership);
-        assertSame(membership, customer.getMembership());
-        assertTrue(customer.hasValidMembershipOn(date));
-        membership.deactivate();
-        assertFalse(customer.hasValidMembershipOn(date));
 
-        customer.setMembership(new Membership(date.minusDays(1)));
+        membership.deactivate();
+
         assertFalse(customer.hasValidMembershipOn(date));
+    }
+
+    @Test
+    void membershipCanBeReplacedWithExpiredMembership() {
+        Customer customer = new Customer("Abbe", new Money(0));
+        customer.setMembership(new Membership(date));
+        Membership expiredMembership = new Membership(date.minusDays(1));
+
+        customer.setMembership(expiredMembership);
+
+        assertSame(expiredMembership, customer.getMembership());
+        assertFalse(customer.hasValidMembershipOn(date));
+    }
+
+    @Test
+    void membershipCanBeRemoved() {
+        Customer customer = new Customer("Abbe", new Money(0));
+        customer.setMembership(new Membership(date));
 
         customer.setMembership(null);
+
         assertNull(customer.getMembership());
         assertFalse(customer.hasValidMembershipOn(date));
     }
